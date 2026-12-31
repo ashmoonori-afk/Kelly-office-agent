@@ -1,6 +1,5 @@
 """A stop() that loses its process group race must not replace the AppError."""
 
-import signal
 import sys
 
 import pytest
