@@ -48,6 +48,14 @@ def _run_worker(command, request, *, timeout_s, memory_mb):
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
+                except PermissionError:
+                    # A group whose leader is a zombie from an earlier signal
+                    # cannot be signalled on macOS; the process itself may
+                    # still be killable.
+                    try:
+                        process.kill()
+                    except (ProcessLookupError, PermissionError):
+                        pass
             else:
                 process.kill()
 
