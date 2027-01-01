@@ -10,6 +10,7 @@ import pytest
 from docx import Document
 from openpyxl import Workbook
 from pypdf import PdfWriter
+from pypdf.actions import JavaScript
 
 from kelly.contracts import AppError
 from kelly.sandbox import MAX_RESULT_BYTES, _run_worker, _worker_environment, parse_file
@@ -182,7 +183,7 @@ def test_pdf_actions_and_passwords_are_inert_and_refused(tmp_path):
         if protected:
             writer.encrypt("fixture password")
         else:
-            writer.add_js("app.alert('must never execute')")
+            writer.add_open_action(JavaScript("app.alert('must never execute')"))
         writer.write(path)
         with pytest.raises(AppError) as error:
             parse_file(path, "source.pdf")
